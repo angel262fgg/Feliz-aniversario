@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un Año de Amor Verdadero</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Pro:ital,wght@0,200;0,300;1,200;1,300&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+:root {
+  --night: #050510;
+  --deep-blue: #0a0a2e;
+  --aurora1: #ff6b9d;
+  --aurora2: #c77dff;
+  --aurora3: #48cae4;
+  --aurora4: #f72585;
+  --gold: #ffd166;
+  --rose: #ff6b9d;
+  --cream: #fef9f0;
+  --soft-pink: #ffb3c6;
+  --lavender: #c77dff;
+  --white: #ffffff;
+  --text-light: rgba(255,255,255,0.88);
+  --text-dim: rgba(255,255,255,0.5);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body {
+  background: var(--night);
+  color: var(--white);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+/* Mobile: show default cursor, hide custom */
+@media(hover:none),(pointer:coarse){
+  body{cursor:auto;}
+  #cur,#cur2{display:none;}
+}
+
+/* ── CURSOR ── */
+#cur {
+  position:fixed;width:10px;height:10px;
+  background:var(--rose);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 12px var(--rose), 0 0 30px rgba(255,107,157,0.4);
+  transition:transform 0.08s;
+}
+#cur2 {
+  position:fixed;width:36px;height:36px;
+  border:1.5px solid rgba(255,107,157,0.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:left 0.12s ease,top 0.12s ease;
+}
+
+/* ── INTRO ── */
+#intro {
+  position:fixed;inset:0;z-index:200;
+  background:var(--night);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  overflow:hidden;
+  transition:opacity 1.5s ease, visibility 1.5s ease;
+}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none;}
+
+#introCanvas{position:absolute;inset:0;}
+
+.intro-inner{position:relative;z-index:2;text-align:center;padding:2rem;}
+.i-small{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:clamp(0.9rem,2vw,1.2rem);
+  letter-spacing:0.5em;text-transform:uppercase;
+  color:var(--soft-pink);margin-bottom:1.5rem;
+  opacity:0;animation:fadeUp 1s ease 0.5s forwards;
+}
+.i-big{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(4rem,15vw,11rem);
+  line-height:0.88;
+  background:linear-gradient(135deg,var(--aurora4),var(--aurora1),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  opacity:0;animation:fadeUp 1.2s ease 1s forwards;
+  filter:drop-shadow(0 0 40px rgba(247,37,133,0.3));
+}
+.i-sub{
+  font-family:'Crimson Pro',serif;font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  color:var(--text-dim);margin-top:1.5rem;
+  opacity:0;animation:fadeUp 1s ease 1.6s forwards;
+  letter-spacing:0.15em;
+}
+.open-btn{
+  margin-top:3rem;
+  padding:1rem 3rem;
+  border:none;
+  background:linear-gradient(135deg,var(--aurora4),var(--aurora2));
+  color:#fff;font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;letter-spacing:0.3em;text-transform:uppercase;
+  cursor:none;border-radius:0;
+  position:relative;overflow:hidden;
+  opacity:0;animation:fadeUp 1s ease 2.2s forwards;
+  transition:transform 0.3s, box-shadow 0.3s;
+}
+.open-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--aurora2),var(--gold));
+  opacity:0;transition:opacity 0.4s;
+}
+.open-btn:hover{transform:scale(1.04);box-shadow:0 0 30px rgba(247,37,133,0.5);}
+.open-btn:hover::before{opacity:1;}
+.open-btn span{position:relative;z-index:1;}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(28px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ── MAIN ── */
+#main{opacity:0;transition:opacity 1.2s ease;}
+#main.on{opacity:1;}
+
+/* ── STARFIELD ── */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* ── SECTIONS BASE ── */
+section{position:relative;z-index:1;}
+
+/* ── 1. HERO ── */
+.s-hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  background:linear-gradient(180deg,var(--night) 0%,#0d0320 100%);
+}
+#auroraCanvas{position:absolute;inset:0;opacity:0.6;}
+#particleCanvas{position:absolute;inset:0;}
+.aurora-css{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.aurora-band{
+  position:absolute;left:-20%;width:140%;
+  border-radius:50%;
+  filter:blur(60px);
+  opacity:0;
+  animation:auroraDrift linear infinite;
+}
+.aurora-band:nth-child(1){
+  height:35%;top:15%;
+  background:linear-gradient(180deg,transparent 0%,rgba(247,37,133,0.15) 40%,rgba(199,125,255,0.12) 70%,transparent 100%);
+  animation-duration:18s;animation-delay:0s;opacity:1;
+}
+.aurora-band:nth-child(2){
+  height:30%;top:30%;
+  background:linear-gradient(180deg,transparent 0%,rgba(72,202,228,0.1) 40%,rgba(199,125,255,0.1) 70%,transparent 100%);
+  animation-duration:24s;animation-delay:-8s;opacity:1;
+}
+.aurora-band:nth-child(3){
+  height:40%;top:10%;
+  background:linear-gradient(180deg,transparent 0%,rgba(255,107,157,0.08) 50%,transparent 100%);
+  animation-duration:20s;animation-delay:-5s;opacity:1;
+}
+@keyframes auroraDrift{
+  0%{transform:translateX(0) scaleY(1);}
+  25%{transform:translateX(5%) scaleY(1.1);}
+  50%{transform:translateX(-3%) scaleY(0.9);}
+  75%{transform:translateX(4%) scaleY(1.05);}
+  100%{transform:translateX(0) scaleY(1);}
+}
+
+.hero-content{
+  position:relative;z-index:2;text-align:center;padding:4rem 2rem;
+}
+.hero-eye{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:clamp(0.9rem,2vw,1.1rem);
+  letter-spacing:0.6em;text-transform:uppercase;
+  color:var(--soft-pink);
+  opacity:0;animation:fadeUp 1s ease 0.3s forwards;
+  margin-bottom:2rem;display:block;
+}
+.hero-h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3.5rem,13vw,10rem);
+  line-height:0.88;font-weight:700;
+  opacity:0;animation:fadeUp 1.2s ease 0.7s forwards;
+}
+.hero-h1 .line1{
+  background:linear-gradient(90deg,#fff 0%,var(--soft-pink) 50%,#fff 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shine 4s linear infinite;
+}
+.hero-h1 .line2{
+  font-style:italic;font-weight:400;
+  font-size:0.6em;
+  color:var(--aurora1);
+  -webkit-text-fill-color:var(--aurora1);
+  display:block;margin-top:0.2em;
+}
+@keyframes shine{
+  0%{background-position:200% center;}
+  100%{background-position:-200% center;}
+}
+.hero-sub{
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  font-weight:300;letter-spacing:0.15em;
+  color:var(--text-dim);
+  margin-top:2.5rem;
+  opacity:0;animation:fadeUp 1s ease 1.2s forwards;
+}
+.badge{
+  margin:3rem auto 0;
+  width:130px;height:130px;
+  border-radius:50%;
+  border:1px solid rgba(255,107,157,0.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+  opacity:0;animation:fadeUp 1s ease 1.6s forwards;
+}
+.badge::before{
+  content:'';position:absolute;
+  width:112px;height:112px;
+  border-radius:50%;
+  border:1px solid rgba(199,125,255,0.3);
+  animation:pulse-ring 2.5s ease-in-out infinite;
+}
+@keyframes pulse-ring{
+  0%,100%{transform:scale(1);opacity:0.4;}
+  50%{transform:scale(1.1);opacity:0.1;}
+}
+.badge-n{
+  font-family:'Playfair Display',serif;font-size:3rem;
+  background:linear-gradient(135deg,var(--gold),var(--aurora1));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.badge-t{
+  font-family:'Crimson Pro',serif;font-style:italic;
+  font-size:0.7rem;letter-spacing:0.3em;
+  color:var(--soft-pink);text-transform:uppercase;
+}
+.scroll-cue{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.6rem;
+  opacity:0;animation:fadeUp 1s ease 2.5s forwards;
+}
+.scroll-cue span{
+  font-family:'Crimson Pro',serif;font-style:italic;
+  font-size:0.75rem;letter-spacing:0.4em;text-transform:uppercase;
+  color:rgba(255,179,198,0.5);
+}
+.scroll-line{
+  width:1px;height:50px;
+  background:linear-gradient(to bottom,var(--rose),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{
+  0%,100%{height:50px;opacity:1;}
+  50%{height:20px;opacity:0.3;}
+}
+
+/* ── 2. POEM INTRO ── */
+.s-poem-intro{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#0d0320 0%,#1a0533 50%,#0a0a1f 100%);
+  padding:8rem 2rem;
+  overflow:hidden;
+}
+.poem-intro-wrap{
+  max-width:700px;text-align:center;position:relative;z-index:2;
+}
+.section-tag{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:0.85rem;letter-spacing:0.6em;text-transform:uppercase;
+  color:var(--lavender);
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.9s ease,transform 0.9s ease;
+  display:block;margin-bottom:3rem;
+}
+.section-tag.vis{opacity:1;transform:none;}
+.big-poem{
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;
+  font-size:clamp(1.3rem,3.5vw,2.1rem);
+  line-height:2;color:var(--text-light);
+  opacity:0;transform:translateY(30px);
+  transition:opacity 1.2s ease,transform 1.2s ease;
+}
+.big-poem.vis{opacity:1;transform:none;}
+.big-poem .hl{
+  background:linear-gradient(90deg,var(--aurora1),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-style:normal;font-family:'Playfair Display',serif;
+}
+.poem-author{
+  font-family:'Satisfy',cursive;
+  font-size:1.3rem;color:var(--gold);margin-top:2.5rem;
+  opacity:0;transition:opacity 1s ease 0.5s;
+}
+.poem-author.vis{opacity:1;}
+
+/* ── 3. CARDS ── */
+.s-cards{
+  padding:8rem 2rem;
+  background:linear-gradient(180deg,#0a0a1f 0%,#050510 100%);
+  position:relative;
+  overflow:hidden;
+}
+.s-cards::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% 50%, rgba(199,125,255,0.05) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cards-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,6vw,4.5rem);
+  text-align:center;margin-bottom:5rem;
+  opacity:0;transition:opacity 0.9s ease;
+  line-height:1.1;
+}
+.cards-title.vis{opacity:1;}
+.cards-title em{
+  font-style:italic;
+  background:linear-gradient(90deg,var(--aurora1),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:1.5rem;
+  max-width:1100px;margin:0 auto;
+}
+.card{
+  position:relative;
+  padding:2.5rem 2rem;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,107,157,0.12);
+  overflow:hidden;
+  cursor:none;
+  opacity:0;transform:translateY(40px) scale(0.97);
+  transition:opacity 0.7s ease,transform 0.7s ease,border-color 0.4s,background 0.4s;
+}
+.card.vis{opacity:1;transform:none;}
+.card::before{
+  content:'';position:absolute;
+  top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,107,157,0.08),transparent);
+  transition:left 0.6s ease;
+}
+.card:hover::before{left:100%;}
+.card:hover{
+  border-color:rgba(255,107,157,0.35);
+  background:rgba(255,107,157,0.05);
+}
+.card-glyph{
+  width:32px;height:32px;margin-bottom:1.2rem;
+  display:block;position:relative;
+  opacity:0.7;
+}
+.card-glyph svg{width:100%;height:100%;}
+.card-n{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:1.35rem;color:var(--aurora1);margin-bottom:0.8rem;
+}
+.card-body{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:1.05rem;line-height:1.9;
+  color:var(--text-dim);
+}
+.card-author{
+  font-family:'Satisfy',cursive;
+  font-size:0.9rem;color:var(--gold);
+  margin-top:1.2rem;opacity:0.7;
+}
+
+/* ── 4. CIELO SECTION ── */
+.s-cielo{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:6rem 2rem;
+}
+#cieloCanvas{position:absolute;inset:0;}
+.cielo-content{
+  position:relative;z-index:2;
+  max-width:650px;text-align:center;
+}
+.cielo-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,10vw,7rem);
+  opacity:0;transform:scale(0.85);
+  transition:opacity 1.2s ease,transform 1.2s ease;
+  line-height:1;
+  background:linear-gradient(135deg,var(--aurora3),var(--aurora2),var(--rose));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.cielo-title.vis{opacity:1;transform:scale(1);}
+.cielo-poem{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:clamp(1.1rem,2.5vw,1.6rem);
+  line-height:2.1;color:rgba(255,255,255,0.75);
+  margin-top:3rem;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 1.2s ease 0.4s,transform 1.2s ease 0.4s;
+}
+.cielo-poem.vis{opacity:1;transform:none;}
+
+/* ── 5. AMOR SECTION ── */
+.s-amor{
+  padding:10rem 2rem;
+  background:linear-gradient(180deg,#050510 0%,#1a0020 50%,#050510 100%);
+  overflow:hidden;position:relative;
+}
+.amor-container{
+  max-width:900px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:6rem;
+  align-items:center;
+}
+@media(max-width:700px){.amor-container{grid-template-columns:1fr;gap:4rem;}}
+.amor-visual{
+  position:relative;
+  opacity:0;transform:translateX(-40px);
+  transition:opacity 1.2s ease,transform 1.2s ease;
+}
+.amor-visual.vis{opacity:1;transform:none;}
+.heart-svg{width:100%;max-width:280px;display:block;margin:0 auto;}
+.amor-text{
+  opacity:0;transform:translateX(40px);
+  transition:opacity 1.2s ease 0.3s,transform 1.2s ease 0.3s;
+}
+.amor-text.vis{opacity:1;transform:none;}
+.amor-label{
+  font-family:'Crimson Pro',serif;font-style:italic;
+  font-size:0.8rem;letter-spacing:0.5em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:1.5rem;display:block;
+}
+.amor-poem-title{
+  font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);
+  line-height:1.1;margin-bottom:2rem;
+}
+.amor-poem-body{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:1.15rem;line-height:2;
+  color:var(--text-dim);
+}
+.amor-poem-body .hl2{
+  color:var(--soft-pink);font-style:italic;
+  -webkit-text-fill-color:var(--soft-pink);
+}
+
+/* ── 6. PRINCESS ── */
+.s-princess{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:8rem 2rem;
+  background: radial-gradient(ellipse at center, #1a0533 0%, #050510 100%);
+  position:relative;overflow:hidden;
+}
+#princessCanvas{position:absolute;inset:0;}
+.princess-content{
+  position:relative;z-index:2;text-align:center;max-width:700px;
+}
+.crown-icon{
+  width:60px;height:60px;display:block;margin:0 auto 2rem;
+  opacity:0;transition:opacity 0.8s ease;
+}
+.crown-icon.vis{opacity:1;}
+.crown-icon svg{width:100%;height:100%;}
+.princess-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,10vw,7rem);font-style:italic;
+  background:linear-gradient(135deg,var(--gold),#fff,var(--gold));
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shine 3s linear infinite;
+  opacity:0;transition:opacity 1s ease 0.3s;
+  line-height:1;
+}
+.princess-title.vis{opacity:1;}
+.princess-poem{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:clamp(1.1rem,2.5vw,1.5rem);
+  line-height:2.2;color:rgba(255,255,255,0.7);
+  margin-top:2.5rem;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 1s ease 0.6s,transform 1s ease 0.6s;
+}
+.princess-poem.vis{opacity:1;transform:none;}
+.princess-poem .pg{color:var(--gold);}
+
+/* ── 7. REGALOS ── */
+.s-regalos{
+  padding:10rem 2rem;
+  background:linear-gradient(180deg,#050510 0%,#0a0020 100%);
+  overflow:hidden;
+}
+.regalos-wrap{max-width:800px;margin:0 auto;text-align:center;}
+.regalos-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(2rem,7vw,5rem);
+  margin-bottom:4rem;
+  opacity:0;transition:opacity 0.9s ease;
+}
+.regalos-title.vis{opacity:1;}
+.regalos-title .grd{
+  background:linear-gradient(135deg,var(--aurora1),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.regalo-poem{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(1.2rem,3vw,1.8rem);
+  line-height:2;color:var(--text-light);
+  opacity:0;transform:translateY(30px);
+  transition:opacity 1.2s ease,transform 1.2s ease;
+  margin-bottom:3rem;
+}
+.regalo-poem.vis{opacity:1;transform:none;}
+.regalo-poem .rhl{
+  font-family:'Playfair Display',serif;font-style:italic;
+  color:var(--aurora1);-webkit-text-fill-color:var(--aurora1);
+}
+.corazon-text{
+  font-family:'Satisfy',cursive;
+  font-size:clamp(1.5rem,4vw,2.5rem);
+  background:linear-gradient(90deg,var(--rose),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  opacity:0;transition:opacity 1s ease 0.6s;
+}
+.corazon-text.vis{opacity:1;}
+
+/* ── 8. DESTINO ── */
+.s-destino{
+  padding:10rem 2rem;
+  background:linear-gradient(180deg,#0a0020 0%,#050510 100%);
+  overflow:hidden;
+}
+.destino-inner{max-width:700px;margin:0 auto;text-align:center;}
+.destino-tag{
+  font-family:'Crimson Pro',serif;font-style:italic;
+  font-size:0.8rem;letter-spacing:0.6em;text-transform:uppercase;
+  color:var(--lavender);display:block;margin-bottom:2rem;
+  opacity:0;transition:opacity 0.8s ease;
+}
+.destino-tag.vis{opacity:1;}
+.destino-poem{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(1.1rem,2.5vw,1.6rem);line-height:2.1;
+  color:var(--text-light);
+  opacity:0;transform:translateY(20px);
+  transition:opacity 1.2s ease,transform 1.2s ease;
+}
+.destino-poem.vis{opacity:1;transform:none;}
+.destino-poem .dhl{color:var(--aurora1);font-style:italic;}
+.destino-author{
+  font-family:'Satisfy',cursive;font-size:1.1rem;
+  color:var(--gold);margin-top:2rem;
+  opacity:0;transition:opacity 0.9s ease 0.5s;
+}
+.destino-author.vis{opacity:1;}
+
+/* ── 9. FINAL ── */
+.s-final{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  padding:6rem 2rem;
+  background:var(--night);
+}
+#finalCanvas{position:absolute;inset:0;}
+.final-wrap{
+  position:relative;z-index:2;text-align:center;max-width:700px;
+}
+.final-pre{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:clamp(0.9rem,2vw,1.2rem);
+  letter-spacing:0.6em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:2rem;display:block;
+  opacity:0;transition:opacity 1s ease;
+}
+.final-pre.vis{opacity:1;}
+.final-h{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(4rem,15vw,11rem);
+  line-height:0.88;
+  background:linear-gradient(135deg,var(--aurora4),var(--aurora1),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  opacity:0;transform:scale(0.9);
+  transition:opacity 1.2s ease 0.3s,transform 1.2s ease 0.3s;
+  filter:drop-shadow(0 0 60px rgba(255,107,157,0.25));
+}
+.final-h.vis{opacity:1;transform:scale(1);}
+.final-year{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(1.5rem,5vw,3rem);
+  color:var(--soft-pink);margin-top:0.8rem;
+  opacity:0;transition:opacity 1s ease 0.6s;
+}
+.final-year.vis{opacity:1;}
+.final-msg{
+  font-family:'Cormorant Garamond',serif;font-weight:300;
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  line-height:2;color:var(--text-dim);
+  margin-top:3rem;
+  opacity:0;transition:opacity 1s ease 0.9s;
+}
+.final-msg.vis{opacity:1;}
+.final-msg .fhl{color:var(--soft-pink);font-style:italic;}
+.final-from{
+  margin-top:3rem;
+  padding:1.5rem 2.5rem;
+  border:1px solid rgba(255,107,157,0.2);
+  display:inline-block;
+  opacity:0;transition:opacity 1s ease 1.0s;
+  position:relative;
+}
+.final-from::before,.final-from::after{
+  content:'';position:absolute;
+  width:8px;height:8px;
+  border-color:var(--gold);border-style:solid;
+}
+.final-from::before{top:-1px;left:-1px;border-width:1px 0 0 1px;}
+.final-from::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;}
+.final-from.vis{opacity:1;}
+.final-from-line{
+  font-family:'Crimson Pro',serif;font-style:italic;font-weight:200;
+  font-size:clamp(0.85rem,2vw,1rem);
+  letter-spacing:0.12em;color:rgba(255,255,255,0.55);
+  line-height:2;
+}
+.final-from-para{color:var(--soft-pink);}
+.final-sig{
+  font-family:'Satisfy',cursive;
+  font-size:clamp(1.5rem,4vw,2.5rem);
+  background:linear-gradient(90deg,var(--rose),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-top:3rem;
+  opacity:0;transition:opacity 1s ease 1.2s;
+}
+.final-sig.vis{opacity:1;}
+
+/* ── DIVIDERS ── */
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--rose),transparent);
+  margin:0;opacity:0.2;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .cards-grid{grid-template-columns:1fr;}
+  .s-poem-intro,.s-regalos,.s-destino{padding:5rem 1.5rem;}
+  .s-cards{padding:5rem 1.5rem;}
+  .s-cielo,.s-princess,.s-final{padding:4rem 1.5rem;}
+  .s-amor{padding:5rem 1.5rem;}
+  .amor-container{grid-template-columns:1fr;gap:3rem;}
+  .heart-svg{max-width:180px;}
+  .timeline{padding:0 1rem;}
+}
+/* Touch-friendly button */
+.open-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+/* Prevent text select on mobile */
+.hero-h1,.final-h,.princess-title,.cielo-title{user-select:none;-webkit-user-select:none;}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- ══════ INTRO ══════ -->
+<div id="intro">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro-inner">
+    <p class="i-small">para la mujer de mi vida</p>
+    <h1 class="i-big">1 Año</h1>
+    <p class="i-sub">de amor verdadero · puro · sincero</p>
+    <button class="open-btn" onclick="enter()"><span>Abrir mi corazón ♥</span></button>
+  </div>
+</div>
+
+<!-- ══════ MAIN ══════ -->
+<div id="main">
+  <canvas id="stars"></canvas>
+
+  <!-- 1. HERO -->
+  <section class="s-hero">
+    <div class="aurora-css">
+      <div class="aurora-band"></div>
+      <div class="aurora-band"></div>
+      <div class="aurora-band"></div>
+    </div>
+    <canvas id="particleCanvas"></canvas>
+    <div class="hero-content">
+      <span class="hero-eye">Nuestro primer aniversario · Este domingo</span>
+      <h1 class="hero-h1">
+        <span class="line1">Amor</span>
+        <span class="line2">Verdadero</span>
+      </h1>
+      <p class="hero-sub">365 días que cambiaron mi vida para siempre</p>
+      <div class="badge">
+        <span class="badge-n">01</span>
+        <span class="badge-t">año juntos</span>
+      </div>
+    </div>
+    <div class="scroll-cue">
+      <span>Descubre</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 2. POEM INTRO -->
+  <section class="s-poem-intro">
+    <div class="poem-intro-wrap">
+      <span class="section-tag" data-rev>— Amor Verdadero —</span>
+      <p class="big-poem" data-rev>
+        Te amo, <span class="hl">te amo de verdad,</span><br>
+        no como aman los chicos en la actualidad.<br><br>
+        Mi amor por ti es único y sincero,<br>
+        <span class="hl">puro y verdadero.</span><br><br>
+        Te amo en serio, te amo en el momento,<br>
+        te amo en el intento.<br>
+        Solo quiero amarte<br>
+        <span class="hl">como nunca antes.</span>
+      </p>
+      <p class="poem-author" data-rev>— Angel ♥</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 3. CARDS -->
+  <section class="s-cards">
+    <h2 class="cards-title" data-rev>Lo que amo<br><em>de ti</em></h2>
+    <div class="cards-grid">
+
+      <div class="card" data-rev data-d="0">
+        <span class="card-glyph"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 8C16 8 10 13 10 18a6 6 0 0012 0c0-5-6-10-6-10z" stroke="#ff6b9d" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 18v6" stroke="#ff6b9d" stroke-width="1.2" stroke-linecap="round"/><circle cx="16" cy="26" r="1" fill="#ff6b9d"/></svg></span>
+        <div class="card-n">Tu risa que me enamora</div>
+        <div class="card-body">
+          Amo el sonido de tu risa, acompañada de tu linda sonrisa que me enamora sin prisa.<br>
+          Amo tu risa que suena sincera, amo tu voz que calma la espera.
+        </div>
+        <div class="card-author">— Angel</div>
+      </div>
+
+      <div class="card" data-rev data-d="100">
+        <span class="card-glyph"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="16" cy="16" rx="10" ry="7" stroke="#c77dff" stroke-width="1.2"/><circle cx="16" cy="16" r="3" stroke="#c77dff" stroke-width="1.2"/><circle cx="16" cy="16" r="1" fill="#c77dff"/></svg></span>
+        <div class="card-n">Tu mirada que detiene el tiempo</div>
+        <div class="card-body">
+          La manera en que me miras, aunque sea a la distancia, me deja boquiabierto y sin palabras.<br>
+          Esos bellos ojos que me deslumbran la vista.
+        </div>
+        <div class="card-author">— Angel</div>
+      </div>
+
+      <div class="card" data-rev data-d="200">
+        <span class="card-glyph"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 16 Q12 8 16 16 Q20 24 24 16" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="16" r="1.5" fill="#ffd166"/><circle cx="24" cy="16" r="1.5" fill="#ffd166"/></svg></span>
+        <div class="card-n">Tu voz, mi refugio</div>
+        <div class="card-body">
+          Amo la calidez de tus palabras, el refugio que encuentro en tu voz.<br>
+          Amo tu voz que calma la espera, amo tu forma de hacerme soñar.
+        </div>
+        <div class="card-author">— Angel</div>
+      </div>
+
+      <div class="card" data-rev data-d="300">
+        <span class="card-glyph"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 26 C10 20 4 16 4 11a5 5 0 019-3l3 4 3-4a5 5 0 019 3c0 5-6 9-12 15z" stroke="#ff6b9d" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+        <div class="card-n">En tu mirada, mi hogar</div>
+        <div class="card-body">
+          En tu mirada, mi hogar encontrar.<br>
+          Contigo, cualquier lugar se convierte en el único lugar donde quiero estar.
+        </div>
+        <div class="card-author">— Angel</div>
+      </div>
+
+      <div class="card" data-rev data-d="400">
+        <span class="card-glyph"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="6" stroke="#ffd166" stroke-width="1.2"/><line x1="16" y1="4" x2="16" y2="7" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="16" y1="25" x2="16" y2="28" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="16" x2="7" y2="16" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="25" y1="16" x2="28" y2="16" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="7.8" y1="7.8" x2="10" y2="10" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="22" y1="22" x2="24.2" y2="24.2" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="24.2" y1="7.8" x2="22" y2="10" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/><line x1="10" y1="22" x2="7.8" y2="24.2" stroke="#ffd166" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+        <div class="card-n">Tu belleza real</div>
+        <div class="card-body">
+          No hay belleza que el espejo defina,<br>
+          porque es más grande, más pura, más fina.<br>
+          Es tu manera de hacer que florezca la paz, el amor… la vida que crezca.
+        </div>
+        <div class="card-author">— Angel</div>
+      </div>
+
+      <div class="card" data-rev data-d="500">
+        <span class="card-glyph"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="16,4 19,13 28,13 21,19 24,28 16,22 8,28 11,19 4,13 13,13" stroke="#c77dff" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+        <div class="card-n">Tu valor infinito</div>
+        <div class="card-body">
+          Tu valor no depende de cómo te ve el mundo, sino de lo que llevas dentro.<br>
+          Mereces respeto, ternura y compañía sincera, porque eres alguien que deja huella.
+        </div>
+        <div class="card-author">— Angel</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 4. EL CIELO -->
+  <section class="s-cielo">
+    <canvas id="cieloCanvas"></canvas>
+    <div class="cielo-content">
+      <h2 class="cielo-title" data-rev>El Cielo</h2>
+      <p class="cielo-poem" data-rev>
+        El cielo es hermoso en todo lugar<br>
+        y en todo momento,<br>
+        esas veces que nos deja sin aliento.<br><br>
+        Cuando te miro a ti,<br>
+        me pasa lo mismo que cuando miro al cielo:<br>
+        me quedo sin aliento,<br>
+        y reflexiono cada segundo<br>
+        de este amor en ese momento.
+      </p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 5. AMO TODO DE TI -->
+  <section class="s-amor">
+    <div class="amor-container">
+      <div class="amor-visual" data-rev data-side="left">
+        <svg class="heart-svg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hg" cx="50%" cy="40%">
+              <stop offset="0%" stop-color="#ff6b9d"/>
+              <stop offset="50%" stop-color="#f72585"/>
+              <stop offset="100%" stop-color="#7209b7"/>
+            </radialGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path id="hpath"
+            d="M100 160 C60 130, 10 100, 10 60 C10 30, 35 10, 60 10 C75 10, 90 20, 100 35 C110 20, 125 10, 140 10 C165 10, 190 30, 190 60 C190 100, 140 130, 100 160Z"
+            fill="url(#hg)" filter="url(#glow)" opacity="0.9">
+            <animateTransform attributeName="transform" type="scale" values="1;1.05;1" dur="1.8s" repeatCount="indefinite" additive="sum" transformOrigin="100 90"/>
+          </path>
+          <circle cx="100" cy="85" r="30" fill="rgba(255,255,255,0.08)"/>
+          <text x="100" y="95" text-anchor="middle" font-family="Satisfy,cursive" font-size="16" fill="rgba(255,255,255,0.6)">siempre</text>
+        </svg>
+      </div>
+      <div class="amor-text" data-rev data-side="right">
+        <span class="amor-label">— Amo todo de ti —</span>
+        <h2 class="amor-poem-title">Amo todo<br><em style="color:var(--aurora1)">de ti</em></h2>
+        <p class="amor-poem-body">
+          Amo todo de ti, y cuando digo todo es todo.<br><br>
+          <span class="hl2">Amo el sonido de tu risa,</span><br>
+          acompañada de tu linda sonrisa<br>
+          que me enamora sin prisa.<br><br>
+          La manera en que me miras,<br>
+          aunque sea a la distancia,<br>
+          me deja boquiabierto y sin palabras.<br><br>
+          <span class="hl2">Amo la calidez de tus palabras,</span><br>
+          el refugio que encuentro en tu voz.<br>
+          Y esos bellos ojos que me deslumbran.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 6. PRINCESA -->
+  <section class="s-princess">
+    <canvas id="princessCanvas"></canvas>
+    <div class="princess-content">
+      <span class="crown-icon" data-rev><svg viewBox="0 0 60 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 35 L10 15 L22 28 L30 8 L38 28 L50 15 L55 35 Z" stroke="#ffd166" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,209,102,0.08)"/><line x1="5" y1="35" x2="55" y2="35" stroke="#ffd166" stroke-width="1.5" stroke-linecap="round"/><circle cx="30" cy="8" r="2" fill="#ffd166"/><circle cx="10" cy="15" r="1.5" fill="#ffd166"/><circle cx="50" cy="15" r="1.5" fill="#ffd166"/></svg></span>
+      <h2 class="princess-title" data-rev>Princesa</h2>
+      <p class="princess-poem" data-rev>
+        Tú mereces ser tratada como princesa,<br>
+        <span class="pg">con delicadeza y gentileza,</span><br>
+        como toda doncella,<br>
+        una dama hermosa y bella.<br><br>
+        Y yo, con todo lo que soy,<br>
+        <span class="pg">prometo tratarte así</span><br>
+        cada día que Dios me dé<br>
+        a tu lado.
+      </p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 7. REGALOS -->
+  <section class="s-regalos">
+    <div class="regalos-wrap">
+      <h2 class="regalos-title" data-rev>Mis <span class="grd">Regalos</span><br>para ti</h2>
+      <p class="regalo-poem" data-rev>
+        A veces <span class="rhl">tan grandes como mi amor por ti,</span><br>
+        y otras veces tan pequeños<br>
+        como un colibrí...<br><br>
+        Todo te doy, todo te ofrezco,<br>
+        porque junto a todo eso<br>
+        <span class="rhl">también te entrego mi corazón,</span><br>
+        ese corazón que te ama<br>
+        con todo su esplendor.
+      </p>
+      <p class="corazon-text" data-rev>Con todo lo que soy, tuyo soy ♥</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 8. DESTINO -->
+  <section class="s-destino">
+    <div class="destino-inner">
+      <span class="destino-tag" data-rev>— Nacido del amor más profundo —</span>
+      <p class="destino-poem" data-rev>
+        La verdad es que ya sé qué hacer:<br>
+        <span class="dhl">amarte.</span><br><br>
+        Ya sé qué pensar:<br>
+        <span class="dhl">en ti.</span><br><br>
+        Y lo que antes dolía, lo que oscurecía,<br>
+        hoy es luz en mis manos<br>
+        porque <span class="dhl">tú eres mi guía.</span><br><br>
+        Si el destino quiso unirnos,<br>
+        no hay nada que pueda separarnos.<br>
+        Porque yo te elijo a ti,<br>
+        <span class="dhl">cada día, siempre, aquí.</span>
+      </p>
+      <p class="destino-author" data-rev>— Angel ♥</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- 9. FINAL -->
+  <section class="s-final">
+    <canvas id="finalCanvas"></canvas>
+    <div class="final-wrap">
+      <span class="final-pre" data-rev>Con todo mi ser, para ti</span>
+      <h2 class="final-h" data-rev>Te Amo</h2>
+      <p class="final-year" data-rev>hoy · mañana · siempre</p>
+      <p class="final-msg" data-rev>
+        Gracias por este año hermoso.<br>
+        Por cada risa, cada mirada, cada abrazo.<br>
+        Por dejarme ser el hombre a tu lado.<br>
+        <span class="fhl">Eres mi cielo, mi princesa, mi hogar.</span><br>
+        Eres todo lo que pedí en silencio<br>
+        sin saber que Dios ya te tenía<br>
+        para mí.
+      </p>
+      <div class="final-from" data-rev>
+        <p class="final-from-line">De: Angel Enmanuel Espiritusanto Bidó</p>
+        <p class="final-from-line final-from-para">Para: Génesis Espiritusanto Paul</p>
+      </div>
+      <p class="final-sig" data-rev>con todo mi amor, siempre</p>
+    </div>
+  </section>
+
+</div><!-- /main -->
+
+<script>
+// ──────────────────────────────────────────────
+// CURSOR
+// ──────────────────────────────────────────────
+const cur = document.getElementById('cur');
+const cur2 = document.getElementById('cur2');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+  cur2.style.left=mx+'px'; cur2.style.top=my+'px';
+});
+
+// ──────────────────────────────────────────────
+// INTRO PARTICLES
+// ──────────────────────────────────────────────
+(function(){
+  const c=document.getElementById('introCanvas');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  resize(); addEventListener('resize',resize);
+  const pts=[];
+  for(let i=0;i<120;i++) pts.push({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+    r:Math.random()*1.5+0.3,
+    vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3,
+    o:Math.random()*0.6+0.1,
+    h:Math.random()*360
+  });
+  function draw(){
+    if(!document.getElementById('intro')) return;
+    ctx.clearRect(0,0,c.width,c.height);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=c.width; if(p.x>c.width)p.x=0;
+      if(p.y<0)p.y=c.height; if(p.y>c.height)p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${p.h},80%,70%,${p.o})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ──────────────────────────────────────────────
+// ENTER
+// ──────────────────────────────────────────────
+function enter(){
+  document.getElementById('intro').classList.add('gone');
+  const m=document.getElementById('main');
+  m.classList.add('on');
+  initStars();
+  initParticles();
+  initCielo();
+  initPrincess();
+  initFinal();
+}
+
+// ──────────────────────────────────────────────
+// STARFIELD
+// ──────────────────────────────────────────────
+function initStars(){
+  const c=document.getElementById('stars');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  resize(); addEventListener('resize',resize);
+  const stars=[];
+  for(let i=0;i<200;i++) stars.push({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+    r:Math.random()*1.2+0.2,
+    o:Math.random()*0.7+0.1,
+    t:Math.random()*Math.PI*2
+  });
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.t+=0.015;
+      const alpha=s.o*(0.6+0.4*Math.sin(s.t));
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ──────────────────────────────────────────────
+// HERO PARTICLES (rose petals / sparkles)
+// ──────────────────────────────────────────────
+function initParticles(){
+  const c=document.getElementById('particleCanvas');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=c.offsetWidth;c.height=c.offsetHeight;}
+  resize(); addEventListener('resize',resize);
+  const pts=[];
+  for(let i=0;i<60;i++) pts.push(makeP(c));
+  function makeP(c){ return {
+    x:Math.random()*c.width, y:Math.random()*c.height,
+    vx:(Math.random()-0.5)*0.4, vy:-Math.random()*0.6-0.2,
+    r:Math.random()*3+1,
+    o:Math.random()*0.5+0.1,
+    h:Math.random()<0.5?0:280,
+    t:Math.random()*Math.PI*2
+  };}
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.t+=0.02;
+      p.x+=Math.sin(p.t)*0.3;
+      if(p.y<-20){Object.assign(p,makeP(c));p.y=c.height+20;}
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      const grd=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+      grd.addColorStop(0,`hsla(${p.h},90%,75%,${p.o})`);
+      grd.addColorStop(1,`hsla(${p.h},90%,75%,0)`);
+      ctx.fillStyle=grd;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ──────────────────────────────────────────────
+// CIELO CANVAS (stars + shooting stars)
+// ──────────────────────────────────────────────
+function initCielo(){
+  const c=document.getElementById('cieloCanvas');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=c.offsetWidth;c.height=c.offsetHeight;}
+  resize(); addEventListener('resize',resize);
+  const stars=[];
+  for(let i=0;i<180;i++) stars.push({
+    x:Math.random()*c.width, y:Math.random()*c.height,
+    r:Math.random()*1.3+0.2,
+    o:Math.random()*0.8+0.1,
+    t:Math.random()*Math.PI*2
+  });
+  const shoots=[];
+  function addShoot(){
+    shoots.push({
+      x:Math.random()*c.width*0.8,
+      y:Math.random()*c.height*0.4,
+      len:Math.random()*120+60,
+      speed:Math.random()*8+6,
+      angle:Math.PI/4+Math.random()*0.3-0.15,
+      life:1
+    });
+    setTimeout(addShoot,Math.random()*3000+1500);
+  }
+  addShoot();
+  // gradient bg
+  const bg=ctx.createLinearGradient(0,0,0,c.height);
+  bg.addColorStop(0,'#05050f');
+  bg.addColorStop(0.5,'#0d0520');
+  bg.addColorStop(1,'#050510');
+  function draw(){
+    ctx.fillStyle=bg; ctx.fillRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      s.t+=0.012;
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,180,255,${s.o*(0.5+0.5*Math.sin(s.t))})`;
+      ctx.fill();
+    });
+    for(let i=shoots.length-1;i>=0;i--){
+      const sh=shoots[i];
+      sh.x+=Math.cos(sh.angle)*sh.speed;
+      sh.y+=Math.sin(sh.angle)*sh.speed;
+      sh.life-=0.02;
+      if(sh.life<=0){shoots.splice(i,1);continue;}
+      const grd=ctx.createLinearGradient(
+        sh.x-Math.cos(sh.angle)*sh.len, sh.y-Math.sin(sh.angle)*sh.len,
+        sh.x, sh.y
+      );
+      grd.addColorStop(0,'rgba(199,125,255,0)');
+      grd.addColorStop(1,`rgba(255,200,230,${sh.life*0.8})`);
+      ctx.beginPath();
+      ctx.moveTo(sh.x-Math.cos(sh.angle)*sh.len, sh.y-Math.sin(sh.angle)*sh.len);
+      ctx.lineTo(sh.x,sh.y);
+      ctx.strokeStyle=grd; ctx.lineWidth=1.5; ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ──────────────────────────────────────────────
+// PRINCESS CANVAS (gold sparkles)
+// ──────────────────────────────────────────────
+function initPrincess(){
+  const c=document.getElementById('princessCanvas');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=c.offsetWidth;c.height=c.offsetHeight;}
+  resize(); addEventListener('resize',resize);
+  const sp=[];
+  for(let i=0;i<80;i++) sp.push({
+    x:Math.random()*c.width, y:Math.random()*c.height,
+    r:Math.random()*2+0.5,
+    t:Math.random()*Math.PI*2, s:Math.random()*0.02+0.008,
+    o:Math.random()*0.6+0.1
+  });
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    sp.forEach(p=>{
+      p.t+=p.s;
+      const a=p.o*(0.3+0.7*Math.abs(Math.sin(p.t)));
+      ctx.beginPath();
+      // 4-pointed star
+      const s=p.r;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.t);
+      ctx.moveTo(0,-s*2.5); ctx.lineTo(s*0.5,-s*0.5);
+      ctx.lineTo(s*2.5,0); ctx.lineTo(s*0.5,s*0.5);
+      ctx.lineTo(0,s*2.5); ctx.lineTo(-s*0.5,s*0.5);
+      ctx.lineTo(-s*2.5,0); ctx.lineTo(-s*0.5,-s*0.5);
+      ctx.closePath();
+      ctx.fillStyle=`rgba(255,210,100,${a})`;
+      ctx.fill(); ctx.restore();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ──────────────────────────────────────────────
+// FINAL CANVAS (floating hearts)
+// ──────────────────────────────────────────────
+function initFinal(){
+  const c=document.getElementById('finalCanvas');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=c.offsetWidth;c.height=c.offsetHeight;}
+  resize(); addEventListener('resize',resize);
+  const hearts=[];
+  function makeHeart(){ return {
+    x:Math.random()*c.width,
+    y:c.height+30,
+    s:Math.random()*18+6,
+    speed:Math.random()*1+0.5,
+    drift:(Math.random()-0.5)*0.6,
+    o:Math.random()*0.4+0.1,
+    t:Math.random()*Math.PI*2,
+    hue:Math.random()<0.5?0:300
+  };}
+  for(let i=0;i<35;i++){const h=makeHeart();h.y=Math.random()*c.height;hearts.push(h);}
+  function drawHeart(ctx,x,y,s,o,hue){
+    ctx.save();ctx.globalAlpha=o;
+    ctx.fillStyle=`hsl(${hue},80%,65%)`;
+    ctx.translate(x,y);
+    ctx.beginPath();
+    ctx.moveTo(0,s*0.35);
+    ctx.bezierCurveTo(-s*0.5,-s*0.1,-s,s*0.25,0,s);
+    ctx.bezierCurveTo(s,s*0.25,s*0.5,-s*0.1,0,s*0.35);
+    ctx.fill(); ctx.restore();
+  }
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    hearts.forEach(h=>{
+      h.y-=h.speed; h.x+=h.drift; h.t+=0.02;
+      h.x+=Math.sin(h.t)*0.4;
+      if(h.y<-40)Object.assign(h,makeHeart());
+      drawHeart(ctx,h.x,h.y,h.s,h.o,h.hue);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ──────────────────────────────────────────────
+// SCROLL REVEAL
+// ──────────────────────────────────────────────
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const delay=parseInt(el.dataset.d||0);
+      const side=el.dataset.side;
+      if(side==='left') el.style.transitionDelay='0ms';
+      if(side==='right') el.style.transitionDelay='200ms';
+      setTimeout(()=>el.classList.add('vis'),delay);
+    }
+  });
+},{threshold:0.12});
+
+document.querySelectorAll('[data-rev]').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>

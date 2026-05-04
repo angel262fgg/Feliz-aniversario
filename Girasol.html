@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Feliz Aniversario</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Cormorant+Garamond:ital,wght@1,300;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{background:#060e1c;}
+canvas{position:fixed;top:0;left:0;display:block;}
+#msg{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  pointer-events:none;z-index:10;
+  opacity:0;transition:opacity 3s ease;
+}
+#msg.show{opacity:1;}
+.msg-inner{
+  text-align:center;
+  padding:clamp(1rem,3vw,2.5rem) clamp(1.5rem,5vw,4rem);
+  position:relative;
+  background:rgba(0,0,0,0.35);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(255,200,60,0.18);
+}
+.msg-corner{
+  position:absolute;
+  width:20px;height:20px;
+  border-color:rgba(255,200,60,0.5);
+  border-style:solid;
+}
+.mc-tl{top:-1px;left:-1px;border-width:2px 0 0 2px;}
+.mc-tr{top:-1px;right:-1px;border-width:2px 2px 0 0;}
+.mc-bl{bottom:-1px;left:-1px;border-width:0 0 2px 2px;}
+.mc-br{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+.tag{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-weight:300;
+  font-size:clamp(0.6rem,1.5vw,0.85rem);
+  letter-spacing:0.55em;text-transform:uppercase;
+  color:rgba(255,200,60,0.7);
+  display:block;margin-bottom:0.7rem;
+}
+h1{
+  font-family:'Playfair Display',serif;
+  font-weight:700;
+  font-size:clamp(1.8rem,6vw,5rem);
+  line-height:1.05;
+  color:#ffffff;
+  text-shadow:0 0 50px rgba(255,180,0,0.5),0 2px 6px rgba(0,0,0,0.7);
+}
+h1 em{
+  font-style:italic;font-weight:400;
+  color:#ffd050;display:block;
+  font-size:0.72em;margin-top:0.1em;
+}
+.sub{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-weight:300;
+  font-size:clamp(0.95rem,2.5vw,1.5rem);
+  color:rgba(255,255,255,0.72);
+  margin-top:0.9rem;line-height:1.8;
+}
+.sub b{color:rgba(255,210,80,0.95);font-weight:500;font-style:normal;}
+.hrow{display:flex;gap:6px;justify-content:center;margin-top:0.9rem;}
+.hrow svg{width:clamp(12px,2vw,18px);}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">
+  <div class="msg-inner">
+    <div class="msg-corner mc-tl"></div>
+    <div class="msg-corner mc-tr"></div>
+    <div class="msg-corner mc-bl"></div>
+    <div class="msg-corner mc-br"></div>
+    <span class="tag">Un año de amor</span>
+    <h1>Feliz Aniversario<em>Mi Reina</em></h1>
+    <p class="sub">Este hombre te ama<br><b>con todo su ser, solo te quiere a ti en su vida.</b></p>
+    <div class="hrow">
+      <svg viewBox="0 0 20 18"><path d="M10 16C7 13 1 9 1 5.5A4.5 4.5 0 019.5 2c.2 0 .35.05.5.1A4.5 4.5 0 0119 5.5C19 9 13 13 10 16z" fill="#ffd050" opacity="0.7"/></svg>
+      <svg viewBox="0 0 20 18"><path d="M10 16C7 13 1 9 1 5.5A4.5 4.5 0 019.5 2c.2 0 .35.05.5.1A4.5 4.5 0 0119 5.5C19 9 13 13 10 16z" fill="#ffd050"/></svg>
+      <svg viewBox="0 0 20 18"><path d="M10 16C7 13 1 9 1 5.5A4.5 4.5 0 019.5 2c.2 0 .35.05.5.1A4.5 4.5 0 0119 5.5C19 9 13 13 10 16z" fill="#ffd050" opacity="0.7"/></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var canvas = document.getElementById("c");
+var ctx    = canvas.getContext("2d");
+var W, H;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", function(){ resize(); initFlowers(); });
+
+// ─── STARS ────────────────────────────────────────────────────────────
+var stars = [];
+for (var i = 0; i < 180; i++) {
+  stars.push({
+    x: Math.random() * 1,
+    y: Math.random() * 0.75,
+    r: Math.random() * 1.1 + 0.2,
+    baseO: Math.random() * 0.65 + 0.15,
+    phase: Math.random() * Math.PI * 2,
+    speed: Math.random() * 0.012 + 0.004
+  });
+}
+
+function drawStars(t) {
+  for (var i = 0; i < stars.length; i++) {
+    var s = stars[i];
+    var a = s.baseO * (0.5 + 0.5 * Math.sin(s.phase + t * s.speed));
+    ctx.beginPath();
+    ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,245,215," + a + ")";
+    ctx.fill();
+  }
+}
+
+// ─── MOON ─────────────────────────────────────────────────────────────
+function drawMoon() {
+  var mx = W * 0.82, my = H * 0.1, mr = Math.min(W, H) * 0.042;
+  // outer glow
+  var glow = ctx.createRadialGradient(mx, my, 0, mx, my, mr * 4);
+  glow.addColorStop(0, "rgba(255,240,150,0.15)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  // disc
+  ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2);
+  var mg = ctx.createRadialGradient(mx - mr * 0.25, my - mr * 0.25, 0, mx, my, mr);
+  mg.addColorStop(0, "#fffce0"); mg.addColorStop(0.55, "#ffe890"); mg.addColorStop(1, "#d4b030");
+  ctx.fillStyle = mg; ctx.fill();
+  // craters — using plain minus signs
+  var craters = [[0.3, 0.2, 0.12], [-0.2, 0.35, 0.08], [0.1, -0.3, 0.07]];
+  for (var ci = 0; ci < craters.length; ci++) {
+    var cr = craters[ci];
+    ctx.beginPath();
+    ctx.arc(mx + mr * cr[0], my + mr * cr[1], mr * cr[2], 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(160,130,0,0.18)"; ctx.fill();
+  }
+}
+
+// ─── SKY ──────────────────────────────────────────────────────────────
+function drawSky() {
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0,    "#030a18");
+  g.addColorStop(0.55, "#0b1a30");
+  g.addColorStop(0.78, "#122a10");
+  g.addColorStop(1,    "#0a1e08");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// ─── GROUND ───────────────────────────────────────────────────────────
+function drawGround(t) {
+  var gy = H * 0.82;
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (var x = 0; x <= W; x += 5) {
+    var wave = Math.sin(x * 0.009) * 7 + Math.sin(x * 0.022) * 3.5;
+    ctx.lineTo(x, gy + wave);
+  }
+  ctx.lineTo(W, H); ctx.closePath();
+  var dg = ctx.createLinearGradient(0, gy, 0, H);
+  dg.addColorStop(0,    "#3a6b22");
+  dg.addColorStop(0.12, "#264510");
+  dg.addColorStop(1,    "#0e1e07");
+  ctx.fillStyle = dg; ctx.fill();
+
+  // grass blades
+  for (var gi = 0; gi < 70; gi++) {
+    var bx = W * (gi / 70) + Math.sin(gi * 3.7) * 28;
+    var by = gy + Math.sin(gi * 2.3) * 5;
+    var bh = (14 + Math.sin(gi * 1.4) * 7) * Math.min(W, H) / 520;
+    var sw = Math.sin(t * 0.001 + gi * 0.55) * 4;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx + sw * 1.5, by - bh * 0.5, bx + sw * 0.8, by - bh);
+    var gr = (50 + Math.sin(gi) * 18) | 0;
+    var gg = (115 + Math.sin(gi * 2) * 28) | 0;
+    var gb = (18 + Math.sin(gi * 3) * 8) | 0;
+    ctx.strokeStyle = "rgba(" + gr + "," + gg + "," + gb + ",0.75)";
+    ctx.lineWidth = 1.3; ctx.stroke();
+  }
+}
+
+// ─── FIREFLIES ────────────────────────────────────────────────────────
+var flies = [];
+for (var fi = 0; fi < 22; fi++) {
+  flies.push({
+    x: Math.random() * 0.88 + 0.06,
+    y: Math.random() * 0.38 + 0.42,
+    vx: (Math.random() - 0.5) * 0.00028,
+    vy: (Math.random() - 0.5) * 0.00028,
+    phase: Math.random() * Math.PI * 2,
+    speed: Math.random() * 0.022 + 0.01
+  });
+}
+
+function drawFireflies(t) {
+  for (var i = 0; i < flies.length; i++) {
+    var f = flies[i];
+    f.x += f.vx; f.y += f.vy;
+    if (f.x < 0.03 || f.x > 0.97) f.vx *= -1;
+    if (f.y < 0.38 || f.y > 0.82) f.vy *= -1;
+    var a = Math.max(0, Math.sin(f.phase + t * f.speed));
+    if (a < 0.05) continue;
+    var fx = f.x * W, fy = f.y * H;
+    var grd = ctx.createRadialGradient(fx, fy, 0, fx, fy, 6);
+    grd.addColorStop(0, "rgba(190,255,90," + a + ")");
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx, fy, 1.3, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(210,255,130," + a + ")"; ctx.fill();
+  }
+}
+
+// ─── SUNFLOWER ────────────────────────────────────────────────────────
+function drawSunflower(x, y, size, bloom, sway) {
+  if (size < 1 || bloom <= 0) return;
+  var s = size;
+  var stemH = s * 2.9;
+  var PETALS = 16;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // STEM
+  var cp1x = sway * 10, cp1y = -stemH * 0.5;
+  var ep2x = sway * 5,  ep2y = -stemH;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(cp1x, cp1y, ep2x, ep2y);
+  var stemW = Math.max(1.5, s * 0.21);
+  ctx.lineWidth = stemW;
+  ctx.strokeStyle = "#4a8828";
+  ctx.lineCap = "round"; ctx.stroke();
+
+  // inner stem highlight
+  ctx.beginPath();
+  ctx.moveTo(stemW * 0.15, 0);
+  ctx.quadraticCurveTo(cp1x + stemW * 0.15, cp1y, ep2x + stemW * 0.1, ep2y);
+  ctx.lineWidth = stemW * 0.25;
+  ctx.strokeStyle = "rgba(120,200,60,0.3)"; ctx.stroke();
+
+  // LEAVES
+  if (bloom > 0.25) {
+    var lb = Math.min(1, (bloom - 0.25) / 0.45);
+    var leafY = -stemH * 0.42;
+    var leafX = cp1x * 0.5;
+    var sides = [-1, 1];
+    for (var si = 0; si < 2; si++) {
+      var sd = sides[si];
+      ctx.save();
+      ctx.translate(leafX, leafY);
+      ctx.rotate(sd * (0.85 + sway * 0.1));
+      ctx.scale(lb, lb);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(sd * s * 0.65, -s * 0.28, sd * s * 1.05, -s * 0.05, sd * s * 0.88, s * 0.28);
+      ctx.bezierCurveTo(sd * s * 0.42, s * 0.42, 0, s * 0.12, 0, 0);
+      var lg = ctx.createLinearGradient(0, 0, sd * s * 0.9, 0);
+      lg.addColorStop(0, "#5aaa30"); lg.addColorStop(1, "#2e5a10");
+      ctx.fillStyle = lg; ctx.fill();
+      // vein
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.quadraticCurveTo(sd * s * 0.5, -s * 0.1, sd * s * 0.8, s * 0.1);
+      ctx.strokeStyle = "rgba(40,80,15,0.35)"; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // HEAD position
+  ctx.translate(ep2x, ep2y);
+
+  if (bloom > 0.01) {
+    var hb = Math.min(1, bloom / 0.72);
+    var pLen = s * 1.05 * hb;
+    var pW   = s * 0.35 * hb;
+
+    // PETALS back (shadow layer)
+    for (var pi = 0; pi < PETALS; pi++) {
+      var ang = (pi / PETALS) * Math.PI * 2 + 0.1;
+      ctx.save(); ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.52 - pLen * 0.38, pW * 0.42, pLen * 0.48, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(160,100,0," + (0.42 * hb) + ")"; ctx.fill();
+      ctx.restore();
+    }
+    // PETALS front
+    for (var pi2 = 0; pi2 < PETALS; pi2++) {
+      var ang2 = (pi2 / PETALS) * Math.PI * 2;
+      var wob  = Math.sin(pi2 * 2.1) * 0.055;
+      ctx.save(); ctx.rotate(ang2 + wob);
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.48 - pLen * 0.38, pW * 0.48, pLen * 0.5, 0, 0, Math.PI * 2);
+      var pg = ctx.createLinearGradient(0, -s * 0.35, 0, -s * 0.35 - pLen);
+      pg.addColorStop(0, "#d09000");
+      pg.addColorStop(0.4, "#f5bc00");
+      pg.addColorStop(1, "#ffe035");
+      ctx.fillStyle = pg; ctx.fill();
+      ctx.restore();
+    }
+
+    // DISC
+    var dr = s * 0.5 * hb;
+    var dg2 = ctx.createRadialGradient(-dr * 0.18, -dr * 0.18, 0, 0, 0, dr);
+    dg2.addColorStop(0,   "#7a3600");
+    dg2.addColorStop(0.5, "#562200");
+    dg2.addColorStop(1,   "#3c1400");
+    ctx.beginPath(); ctx.arc(0, 0, dr, 0, Math.PI * 2);
+    ctx.fillStyle = dg2; ctx.fill();
+
+    // SEEDS spiral
+    if (hb > 0.55) {
+      var seedAlpha = (hb - 0.55) / 0.45;
+      var PHI = 1.6180339887;
+      var seedN = (45 * hb) | 0;
+      for (var si2 = 0; si2 < seedN; si2++) {
+        var sr2 = Math.sqrt(si2 / seedN) * dr * 0.86;
+        var sang = si2 * PHI * Math.PI * 2;
+        var sx = sr2 * Math.cos(sang), sy = sr2 * Math.sin(sang);
+        ctx.beginPath(); ctx.arc(sx, sy, dr * 0.062, 0, Math.PI * 2);
+        var sv = (55 + (si2 % 4) * 8) | 0;
+        ctx.fillStyle = "rgba(" + sv + ",28,6," + (0.9 * seedAlpha) + ")"; ctx.fill();
+      }
+    }
+
+    // disc highlight
+    ctx.beginPath(); ctx.arc(-dr * 0.2, -dr * 0.2, dr * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(120,65,0," + (0.22 * hb) + ")"; ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// ─── HEART POSITIONS ──────────────────────────────────────────────────
+function heartPt(t, scale, cx, cy) {
+  var x = 16 * Math.pow(Math.sin(t), 3);
+  var y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+  return [cx + x * scale, cy + y * scale];
+}
+
+// ─── FLOWERS ──────────────────────────────────────────────────────────
+var flowers = [];
+var GROW_DUR = 8500;   // ms total growth
+var startTime = null;
+var msgShown  = false;
+
+function initFlowers() {
+  flowers = [];
+  var count = 24;
+  var hcx   = W * 0.5;
+  var hcy   = H * 0.42;
+  var hsc   = Math.min(W, H) * 0.112;
+  var groundY = H * 0.82;
+
+  for (var i = 0; i < count; i++) {
+    var t = (i / count) * Math.PI * 2;
+    var pt = heartPt(t, hsc, hcx, hcy);
+    var delay = i * (GROW_DUR * 0.028);
+    var sz = Math.min(W, H) * 0.036 * (0.78 + Math.random() * 0.44);
+    flowers.push({
+      tx: pt[0], ty: pt[1],
+      groundY: groundY,
+      size: sz,
+      delay: delay,
+      sway: Math.sin(i * 2.6) * 0.38,
+      swaySpd: 0.55 + Math.random() * 0.45,
+      swayPh: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+// ─── EASING ───────────────────────────────────────────────────────────
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────
+function render(ts) {
+  if (!startTime) startTime = ts;
+  var elapsed = ts - startTime;
+
+  ctx.clearRect(0, 0, W, H);
+  drawSky();
+  drawStars(elapsed * 0.001);
+  drawMoon();
+
+  // ambient heart glow
+  var hgx = W * 0.5, hgy = H * 0.42;
+  var hgr = ctx.createRadialGradient(hgx, hgy, 0, hgx, hgy, Math.min(W, H) * 0.38);
+  hgr.addColorStop(0, "rgba(255,180,20,0.07)");
+  hgr.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = hgr; ctx.fillRect(0, 0, W, H);
+
+  var allDone = true;
+
+  for (var i = 0; i < flowers.length; i++) {
+    var f = flowers[i];
+    var t2 = Math.max(0, elapsed - f.delay);
+    var growDur = GROW_DUR * 0.42;
+    var prog = Math.min(1, t2 / growDur);
+    if (prog < 1) allDone = false;
+
+    var bloom = easeInOutCubic(prog);
+    var currentY = f.groundY + (f.ty - f.groundY) * bloom;
+    var sway = f.sway * Math.sin(elapsed * 0.001 * f.swaySpd + f.swayPh);
+
+    drawSunflower(f.tx, currentY, f.size * bloom, bloom, sway);
+  }
+
+  drawGround(elapsed);
+  drawFireflies(elapsed * 0.001);
+
+  if (allDone && !msgShown) {
+    msgShown = true;
+    document.getElementById("msg").classList.add("show");
+  }
+
+  requestAnimationFrame(render);
+}
+
+// ─── START ────────────────────────────────────────────────────────────
+initFlowers();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
